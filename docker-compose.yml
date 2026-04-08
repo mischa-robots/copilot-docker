@@ -1,0 +1,34 @@
+services:
+  copilot-dev:
+    build: .
+    container_name: copilot-dev
+    stdin_open: true
+    tty: true
+    user: "1000:1000"
+    working_dir: /home/ubuntu/workspace
+    volumes:
+      - ./workspace:/home/ubuntu/workspace
+      # Persist Copilot CLI auth across container restarts
+      - ./copilot-config:/home/ubuntu/.copilot
+    deploy:
+      resources:
+        limits:
+          cpus: '4.00'
+          memory: 6g
+    environment:
+      - CARGO_TERM_COLOR=always
+    network_mode: host
+
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    environment:
+      POSTGRES_DB: postg_db
+      POSTGRES_USER: postg_user
+      POSTGRES_PASSWORD: postg_passw0rd
+    network_mode: host
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
